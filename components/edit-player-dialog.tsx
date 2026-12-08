@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/drawer"
 import { Input } from "@/components/ui/input"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useKeyboardInset } from "@/hooks/use-keyboard-inset"
 
 export function EditPlayerDialog({
     player,
@@ -34,6 +35,7 @@ export function EditPlayerDialog({
     const [open, setOpen] = useState(false);
     const [name, setName] = useState(player.name);
     const isMobile = useIsMobile();
+    const keyboardInset = useKeyboardInset(isMobile && open);
 
     const button = mode === "edit" ? (
         <Button variant="outline" className="h-16 w-16 my-2 rounded-l-none cursor-pointer border-l-0">
@@ -74,11 +76,12 @@ export function EditPlayerDialog({
     );
 
     if (isMobile) {
-        // Bottom sheet on mobile; vaul repositions it above the virtual keyboard.
+        // Bottom sheet on mobile, lifted above the virtual keyboard ourselves:
+        // vaul's repositionInputs doesn't handle iOS reliably.
         return (
-            <Drawer open={open} onOpenChange={setOpen}>
+            <Drawer open={open} onOpenChange={setOpen} repositionInputs={false}>
                 <DrawerTrigger asChild={true}>{button}</DrawerTrigger>
-                <DrawerContent>
+                <DrawerContent style={{ bottom: keyboardInset }}>
                     <DrawerHeader className="text-left">
                         <DrawerTitle>{title}</DrawerTitle>
                     </DrawerHeader>
