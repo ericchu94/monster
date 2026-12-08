@@ -52,7 +52,7 @@ export function EditPlayerDialog({
     const handleSave = (event: React.FormEvent) => {
         event.preventDefault();
         const formData = new FormData(event.target as HTMLFormElement);
-        const name = formData.get("name") as string;
+        const name = formData.get("player") as string;
         if (onPlayerChange) {
             onPlayerChange({ ...player, name });
         }
@@ -68,10 +68,13 @@ export function EditPlayerDialog({
     const nameInput = (
         <Input
             type="text"
-            name="name"
+            // Avoid "name" in name/placeholder: iOS Safari keys its contact
+            // autofill suggestion off those attributes and ignores autoComplete="off".
+            name="player"
+            autoComplete="off"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Name"
+            placeholder="Player"
         />
     );
 
