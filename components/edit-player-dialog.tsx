@@ -10,7 +10,17 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+    Drawer,
+    DrawerClose,
+    DrawerContent,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from "@/components/ui/drawer"
 import { Input } from "@/components/ui/input"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 export function EditPlayerDialog({
     player,
@@ -23,6 +33,7 @@ export function EditPlayerDialog({
 }) {
     const [open, setOpen] = useState(false);
     const [name, setName] = useState(player.name);
+    const isMobile = useIsMobile();
 
     const button = mode === "edit" ? (
         <Button variant="outline" className="h-16 w-16 my-2 rounded-l-none cursor-pointer border-l-0">
@@ -52,7 +63,40 @@ export function EditPlayerDialog({
 
     const buttonText = mode === "edit" ? "Save" : "Add";
 
-    return <>
+    const nameInput = (
+        <Input
+            type="text"
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Name"
+        />
+    );
+
+    if (isMobile) {
+        // Bottom sheet on mobile; vaul repositions it above the virtual keyboard.
+        return (
+            <Drawer open={open} onOpenChange={setOpen}>
+                <DrawerTrigger asChild={true}>{button}</DrawerTrigger>
+                <DrawerContent>
+                    <DrawerHeader className="text-left">
+                        <DrawerTitle>{title}</DrawerTitle>
+                    </DrawerHeader>
+                    <form onSubmit={handleSave} className="px-4">
+                        {nameInput}
+                        <DrawerFooter className="px-0">
+                            <Button type="submit">{buttonText}</Button>
+                            <DrawerClose asChild={true}>
+                                <Button type="button" variant="outline">Cancel</Button>
+                            </DrawerClose>
+                        </DrawerFooter>
+                    </form>
+                </DrawerContent>
+            </Drawer>
+        );
+    }
+
+    return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild={true}>{button}</DialogTrigger>
             <DialogContent>
@@ -60,19 +104,12 @@ export function EditPlayerDialog({
                     <DialogTitle>{title}</DialogTitle>
                 </DialogHeader>
                 <form onSubmit={handleSave}>
-                    <Input
-                        type="text"
-                        name="name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Name"
-                        className="mb-4"
-                    />
+                    <div className="mb-4">{nameInput}</div>
                     <DialogFooter>
                         <Button type="submit">{buttonText}</Button>
                     </DialogFooter>
                 </form>
             </DialogContent>
         </Dialog>
-    </>;
+    );
 }
