@@ -10,6 +10,7 @@ import { fetchMatches, saveMatches, generateMatch } from '@/services/matchServic
 import { Player } from '@/models/player';
 import { fetchPlayers } from '@/services/playerService'; // Import a service to fetch player details
 import { Coin } from '@/components/coin';
+import { useWakeLock } from '@/hooks/use-wake-lock';
 
 function TeamComponent({ team, winner, onPressedChange }: { team: string[], winner: boolean, onPressedChange: (pressed: boolean) => void }) {
     const { data: players } = useQuery({
@@ -45,6 +46,7 @@ function MatchComponent({ match, onMatchChange, ref }: { match: Match, onMatchCh
 }
 
 export default function Matches() {
+    useWakeLock();
     const queryClient = useQueryClient();
     const { data: matches, isLoading, error } = useQuery<Match[]>({
         queryKey: ['matches'],
