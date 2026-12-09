@@ -23,6 +23,21 @@ import { Input } from "@/components/ui/input"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useKeyboardInset } from "@/hooks/use-keyboard-inset"
 
+// iOS only opens the virtual keyboard for focus() called during a user
+// gesture, but the drawer's input doesn't exist until after the tap. Focus a
+// hidden input synchronously in the tap so the keyboard opens; the drawer then
+// moves focus to the real input and the keyboard stays up.
+function primeIosKeyboard() {
+    const proxy = document.createElement("input");
+    proxy.setAttribute("aria-hidden", "true");
+    proxy.tabIndex = -1;
+    // 16px font avoids iOS zooming in on focus.
+    proxy.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;";
+    document.body.appendChild(proxy);
+    proxy.focus();
+    setTimeout(() => proxy.remove(), 1000);
+}
+
 export function EditPlayerDialog({
     player,
     onPlayerChange,
@@ -82,8 +97,8 @@ export function EditPlayerDialog({
         // Bottom sheet on mobile, lifted above the virtual keyboard ourselves:
         // vaul's repositionInputs doesn't handle iOS reliably.
         return (
-            <Drawer open={open} onOpenChange={setOpen} repositionInputs={false}>
-                <DrawerTrigger asChild={true}>{button}</DrawerTrigger>
+            <Drawer open={open} onOpenChange={setOpen} repositionInputs={false} autoFocus={true}>
+                <DrawerTrigger asChild={true} onClick={primeIosKeyboard}>{button}</DrawerTrigger>
                 <DrawerContent style={{ bottom: keyboardInset }}>
                     <DrawerHeader className="text-left">
                         <DrawerTitle>{title}</DrawerTitle>
